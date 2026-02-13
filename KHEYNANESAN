@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Teen Fit Ultimate</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;600;800&display=swap" rel="stylesheet">
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Poppins',sans-serif}
+body{
+background:linear-gradient(135deg,#0f2027,#203a43,#2c5364);
+color:white;
+overflow:hidden;
+transition:0.5s;
+}
+body.light{
+background:linear-gradient(135deg,#f5f7fa,#c3cfe2);
+color:#111;
+}
+
+#particles{
+position:fixed;
+width:100%;
+height:100%;
+z-index:-1;
+background:url("https://www.transparenttextures.com/patterns/stardust.png");
+animation:moveBg 30s linear infinite;
+}
+@keyframes moveBg{
+from{background-position:0 0}
+to{background-position:1000px 1000px}
+}
+
+.container{
+width:100%;
+height:100vh;
+display:flex;
+justify-content:center;
+align-items:center;
+perspective:1500px;
+}
+
+.slide{
+position:absolute;
+width:80%;
+max-width:1000px;
+padding:40px;
+border-radius:25px;
+background:rgba(255,255,255,0.08);
+backdrop-filter:blur(20px);
+box-shadow:0 30px 60px rgba(0,0,0,0.5);
+transform-style:preserve-3d;
+transition:1s cubic-bezier(.77,0,.175,1);
+opacity:0;
+transform:rotateY(90deg) scale(0.8);
+}
+
+.slide.active{
+opacity:1;
+transform:rotateY(0) scale(1);
+}
+
+h1,h2{margin-bottom:15px}
+p{line-height:1.7;margin-bottom:15px}
+
+button{
+padding:10px 20px;
+margin:5px;
+border:none;
+border-radius:12px;
+cursor:pointer;
+font-weight:bold;
+}
+
+.primary{background:#00f5a0;color:black}
+.danger{background:#ff416c}
+.option{display:block;width:100%;margin:10px 0}
+
+.correct{background:green !important}
+.wrong{background:red !important}
+
+input{
+padding:10px;
+border-radius:12px;
+border:none;
+width:80%;
+max-width:300px;
+background:rgba(255,255,255,0.2);
+color:white;
+font-size:16px;
+}
+
+input:focus{
+outline:none;
+background:rgba(255,255,255,0.3);
+}
+
+#progressBar{
+position:fixed;
+top:0;
+left:0;
+height:6px;
+background:#00f5a0;
+width:0%;
+transition:0.5s;
+}
+
+#leaderboard{
+position:fixed;
+right:10px;
+top:10px;
+background:rgba(0,0,0,0.6);
+padding:15px;
+border-radius:15px;
+max-height:300px;
+overflow:auto;
+font-size:14px;
+}
+
+.badge{
+display:inline-block;
+padding:5px 10px;
+border-radius:10px;
+background:gold;
+color:black;
+font-weight:bold;
+}
+
+.timer{
+font-size:20px;
+font-weight:bold;
+color:#ff416c;
+}
+
+canvas{
+max-width:400px;
+margin-top:20px;
+}
+
+/* Interactive Icon Styles */
+.interactive-icon {
+    position: absolute;
+    font-size: 2em;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    opacity: 0.7;
+    z-index: 10;
+}
+
+.interactive-icon:hover {
+    transform: scale(1.2) rotate(15deg);
+    opacity: 1;
+}
+
+.interactive-icon:active {
+    transform: scale(1.4) rotate(-15deg);
+}
+
+.star {
+    top: 10px;
+    right: 10px;
+    color: gold;
+}
+
+.heart {
+    bottom: 10px;
+    left: 10px;
+    color: #ff6b9d;
+}
+
+.sparkle {
+    top: 50%;
+    left: 10px;
+    transform: translateY(-50%);
+    color: #00ffcc;
+}
+
+.flower {
+    bottom: 10px;
+    right: 10px;
+    color: #ff9a9e;
+}
+
+.rocket {
+    top: 20px;
+    left: 20px;
+    color: #ff6b35;
+}
+
+.thumbsup {
+    bottom: 20px;
+    right: 20px;
+    color: #4ecdc4;
+}
+
+.fire {
+    top: 30px;
+    right: 30px;
+    color: #ff5722;
+}
+
+.smile {
+    bottom: 30px;
+    left: 30px;
+    color: #ffeb3b;
+}
+
+/* Navigation Buttons */
+.nav-buttons {
+    position: absolute;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    gap: 10px;
+}
+
+/* Front Animation */
+.front-animation {
+    animation: frontFadeIn 2s ease-in-out;
+}
+
+@keyframes frontFadeIn {
+    0% { opacity: 0; transform: translateY(50px); }
+    100% { opacity: 1; transform: translateY(0); }
+}
+
+.title-bounce {
+    animation: bounce 2s infinite;
+}
+
+@keyframes bounce {
+    0%, 20%, 50%, 80%, 100% { transform: translateY(0); }
+    40% { transform: translateY(-10px); }
+    60% { transform: translateY(-5px); }
+}
+
+/* Appreciation Emoji */
+.appreciation {
+    font-size: 4em;
+    margin: 20px 0;
+    animation: emojiBounce 2s infinite;
+}
+
+@keyframes emojiBounce {
+    0%, 20%, 50%, 80%, 100% { transform: translateY(0); }
+    40% { transform: translateY(-10px); }
+    60% { transform: translateY(-5px); }
+}
+</style>
+</head>
+
+<body>
+
+<div id="particles"></div>
+<div id="progressBar"></div>
+<div id="leaderboard">🏆 Leaderboard<br></div>
+
+<div class="container">
+
+<!-- SLIDE 1: Login -->
+<div class="slide active">
+<div class="front-animation">
+<h1 class="title-bounce">🔥 Teen Fit Ultimate 🔥</h1>
+<p>Masukkan nama kamu untuk memulai perjalanan kesehatan!</p>
+<input type="text" id="namaInput" placeholder="Nama Kamu">
+<button onclick="login()" class="primary">Masuk 🚀</button>
+<button onclick="toggleTheme()">🌙 Toggle Theme</button>
+</div>
+</div>
+
+<!-- SLIDE 2: Sapaan dan Pilihan -->
+<div class="slide">
+<h1>Halo, <span id="userName"></span>! 👋</h1>
+<p>Selamat datang di Teen Fit Ultimate! Mari belajar tentang kesehatan remaja bersama.</p>
+<p>Pilih opsi di bawah ini:</p>
+<button onclick="goToMateri()" class="primary">Ke Materi 📚</button>
+<button onclick="goToQuiz()" class="primary">Langsung ke Quiz 🎯</button>
+<div class="nav-buttons">
+<button onclick="prevSlide()" class="danger">⬅ Previous</button>
+</div>
+</div>
+
+<!-- SLIDE 3: Materi 1 with More Interactive Emojis -->
+<div class="slide">
+<div class="interactive-icon sparkle" onclick="sparkleEffect()">✨</div>
+<div class="interactive-icon star" onclick="sparkleEffect()">⭐</div>
+<div class="interactive-icon heart" onclick="heartEffect()">❤️</div>
+<div class="interactive-icon flower" onclick="flowerEffect()">🌸</div>
+<div class="interactive-icon rocket" onclick="rocketEffect()">🚀</div>
+<div class="interactive-icon thumbsup" onclick="thumbsupEffect()">👍</div>
+<div class="interactive-icon fire" onclick="fireEffect()">🔥</div>
+<div class="interactive-icon smile" onclick="smileEffect()">😊</div>
+<h2>📚 Pentingnya Gaya Hidup Sehat</h2>
+<p>Kesehatan remaja dipengaruhi oleh pola makan, aktivitas fisik, kualitas tidur, serta kondisi mental.</p>
+<p>Remaja membutuhkan 7-9 jam tidur setiap malam untuk menjaga keseimbangan hormon.</p>
+<p>Kurang tidur meningkatkan risiko stres dan gangguan konsentrasi.</p>
+<p>Olahraga rutin meningkatkan produksi endorfin yang membantu suasana hati.</p>
+<p>Asupan protein penting untuk pertumbuhan otot.</p>
+<p>Air putih minimal 2 liter per hari menjaga metabolisme.</p>
+<p>Hindari rokok dan alkohol karena merusak organ vital.</p>
+<p>Screen time berlebihan memicu kelelahan mental.</p>
+<div class="nav-buttons">
+<button onclick="prevSlide()" class="danger">⬅ Previous</button>
+<button onclick="nextSlide()" class="primary">Next ➡</button>
+</div>
+</div>
+
+<!-- SLIDE 4: Materi 2 -->
+<div class="slide">
+<h2>🧠 Kesehatan Mental</h2>
+<p>Stres akademik sering terjadi pada remaja.</p>
+<p>Teknik manajemen stres: pernapasan dalam, journaling, olahraga ringan.</p>
+<p>Dukungan sosial meningkatkan daya tahan mental.</p>
+<p>Self-care penting untuk menjaga keseimbangan emosi.</p>
+<p>Bullying berdampak serius pada kesehatan psikologis.</p>
+<p>Berani berbicara adalah langkah awal pemulihan.</p>
+<div class="nav-buttons">
+<button onclick="prevSlide()" class="danger">⬅ Previous</button>
+<button onclick="nextSlide()" class="primary">Next ➡</button>
+</div>
+</div>
+
+<!-- SLIDE 5: Ajak Quiz -->
+<div class="slide">
+<h2>🎯 Siap untuk Tantangan? 🎯</h2>
+<p>Materi sudah selesai! Sekarang saatnya menguji pengetahuanmu dengan quiz seru.</p>
+<p>Jawab pertanyaan dengan cepat dan dapatkan skor tinggi! 💪</p>
+<p>Klik "Mulai Quiz" untuk melanjutkan. 🚀</p>
+<button onclick="nextSlide()" class="primary">Mulai Quiz 🎯</button>
+<div class="nav-buttons">
+<button onclick="prevSlide()" class="danger">⬅ Previous</button>
+</div>
+</div>
+
+<!-- SLIDE 6: Quiz -->
+<div class="slide">
+<h2>🧠 Quiz Tekanan Waktu</h2>
+<div class="timer">⏳ <span id="time">15</span>s</div>
+<p id="question"></p>
+<div id="options"></div>
+<button onclick="nextQuestion()" class="primary">Next</button>
+<div class="nav-buttons">
+<button onclick="prevSlide()" class="danger">⬅ Previous</button>
+<button onclick="nextSlide()" class="primary">Next ➡</button>
+</div>
+</div>
+
+<!-- SLIDE 7: Hasil -->
+<div class="slide">
+<h2>📊 Hasil Quiz</h2>
+<p id="finalScore"></p>
+<p id="levelBadge"></p>
+<div id="appreciationEmoji" class="appreciation"></div>
+<canvas id="chart"></canvas>
+<div class="nav-buttons">
+<button onclick="prevSlide()" class="danger">⬅ Previous</button>
+<button onclick="nextSlide()" class="primary">Next ➡</button>
+</div>
+</div>
+
+</div>
+
+<audio id="correctSound" src="https://assets.mixkit.co/sfx/preview/mixkit-correct-answer-tone-2870.mp3"></audio>
+<audio id="wrongSound" src="https://assets.mixkit.co/sfx/preview/mixkit-wrong-answer-buzz-950.mp3"></audio>
+<audio autoplay loop src="https://cdn.pixabay.com/download/audio/2022/03/15/audio_4cbb3f1bde.mp3"></audio>
+
+<script>
+let slides = document.querySelectorAll(".slide")
+let current = 0
+let score = 0
+let xp = 0
+let wrongQuestions = []
+let time = 15
+let timerInterval
+let questionIndex = 0
+let answered = false
+let userName = ""
+
+let questions = [
+{
+q:"Berapa jam tidur ideal remaja untuk keseimbangan hormon?",
+options:["4-5 jam","5-6 jam","7-9 jam","10-12 jam"],
+answer:2
+},
+{
+q:"Hormon yang meningkatkan rasa bahagia disebut?",
+options:["Adrenalin","Endorfin","Insulin","Kortisol"],
+answer:1
+},
+{
+q:"Kurang tidur dapat meningkatkan risiko?",
+options:["Fokus meningkat","Stres","Imun kuat","Energi stabil"],
+answer:1
+},
+{
+q:"Air putih minimal per hari untuk remaja?",
+options:["500ml","1L","2L","5L"],
+answer:2
+},
+{
+q:"Teknik efektif mengurangi stres adalah?",
+options:["Overthinking","Tidur 3 jam","Pernapasan dalam","Menghindari teman"],
+answer:2
+},
+{
+q:"Olahraga meningkatkan produksi?",
+options:["Insulin","Endorfin","Kolesterol","Asam urat"],
+answer:1
+}
+]
+
+function showSlide(i){
+slides[current].classList.remove("active")
+current = i
+slides[current].classList.add("active")
+
+document.getElementById("progressBar").style.width = ((i+1)/slides.length)*100+"%"
+
+if(slides[current].querySelector("#question") && !slides[current].querySelector("#question").innerText){
+loadQuestion()
+}
+}
+
+function nextSlide(){
+if(current < slides.length - 1){
+showSlide(current + 1)
+}
+}
+
+function prevSlide(){
+if(current > 0){
+showSlide(current - 1)
+}
+}
+
+document.addEventListener("keydown",e=>{
+if(e.key==="ArrowRight" && current<slides.length-1){
+showSlide(current+1)
+}
+if(e.key==="ArrowLeft" && current>0){
+showSlide(current-1)
+}
+})
+
+function login(){
+let nama = document.getElementById("namaInput").value.trim()
+if(nama === ""){
+alert("Masukkan nama dulu! 😊")
+return
+}
+userName = nama
+document.getElementById("userName").innerText = userName
+showSlide(1) // Go to greeting slide
+}
+
+function goToMateri(){
+showSlide(2) // Go to Materi 1
+}
+
+function goToQuiz(){
+showSlide(5) // Go to Quiz
+}
+
+function loadQuestion(){
+
+if(questionIndex >= questions.length){
+if(wrongQuestions.length > 0){
+questions = wrongQuestions
+wrongQuestions = []
+questionIndex = 0
+}else{
+finishQuiz()
+return
+}
+}
+
+answered = false
+
+let q = questions[questionIndex]
+document.getElementById("question").innerText = q.q
+
+let optDiv = document.getElementById("options")
+optDiv.innerHTML=""
+
+q.options.forEach((opt,i)=>{
+let btn = document.createElement("button")
+btn.innerText = opt
+btn.className="option primary"
+btn.style.transform="rotateY(0deg)"
+btn.onclick = ()=> selectAnswer(i,btn)
+optDiv.appendChild(btn)
+})
+
+startTimer()
+}
+
+function selectAnswer(i,btn){
+
+if(answered) return
+answered = true
+
+clearInterval(timerInterval)
+
+let correct = questions[questionIndex].answer
+
+if(i === correct){
+btn.classList.add("correct")
+document.getElementById("correctSound").play()
+score += 10
+xp += 20
+}else{
+btn.classList.add("wrong")
+document.getElementById("wrongSound").play()
+wrongQuestions.push(questions[questionIndex])
+}
+
+setTimeout(()=>{
+questionIndex++
+loadQuestion()
+},1000)
+
+}
+
+function startTimer(){
+time = 15
+document.getElementById("time").innerText = time
+
+clearInterval(timerInterval)
+
+timerInterval = setInterval(()=>{
+time--
+document.getElementById("time").innerText = time
+
+if(time <= 0){
+clearInterval(timerInterval)
+wrongQuestions.push(questions[questionIndex])
+questionIndex++
+loadQuestion()
+}
+},1000)
+}
+
+function finishQuiz(){
+
+showSlide(slides.length-1)
+
+document.getElementById("finalScore").innerText="Skor: "+score
+
+let level="Beginner"
+if(xp>=60) level="Pro"
+if(xp>=100) level="Elite"
+
+document.getElementById("levelBadge").innerHTML=
+"Level: <span class='badge'>"+level+"</span>"
+
+// Appreciation Emoji based on score
+let emoji = ""
+if(score >= 50) emoji = "😀" // Very happy for high score
+else if(score >= 30) emoji = "🙂" // Smile for medium
+else emoji = "😢" // Cry for low
+
+document.getElementById("appreciationEmoji").innerText = emoji
+
+confetti({
+particleCount:200,
+spread:120
+})
+
+new Chart(document.getElementById("chart"),{
+type:'bar',
+data:{
+labels:["Skor Kamu"],
+datasets:[{
+data:[score]
+}]
+}
+})
+}
+
+/* INTERACTIVE ICON EFFECTS */
+function sparkleEffect(){
+confetti({particleCount:50,spread:60})
+}
+
+function heartEffect(){
+confetti({particleCount:80,spread:100,colors:["#ff6b9d"]})
+}
+
+function flowerEffect(){
+confetti({particleCount:60,spread:90,colors:["#ff9a9e"]})
+}
+
+function rocketEffect(){
+confetti({particleCount:70,spread:80,colors:["#ff6b35"]})
+}
+
+function thumbsupEffect(){
+confetti({particleCount:90,spread:110,colors:["#4ecdc4"]})
+}
+
+function fireEffect(){
+confetti({particleCount:100,spread:120,colors:["#ff5722"]})
+}
+
+function smileEffect(){
+confetti({particleCount:40,spread:50,colors:["#ffeb3b"]})
+}
+
+/* DARK LIGHT TOGGLE */
+function toggleTheme(){
+document.body.classList.toggle("light")
+}
+</script>
+
+</body>
+</html
